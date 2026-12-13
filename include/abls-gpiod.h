@@ -32,6 +32,7 @@
  #include <gpiod.h>
 
  #define GPIOD_MAX_LINE 28
+ #define GPIOD_EVENT_BATCH_SIZE 64
 
  struct ABLS_GPIOD_LINE
   { gboolean etat;
