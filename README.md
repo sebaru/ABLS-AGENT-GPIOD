@@ -18,8 +18,12 @@ Supported GPIOD features:
 
 - discovery of available lines on `/dev/gpiochip0`
 - API registration through `/run/gpiod/add/io`
-- input polling with publication through `SET_DI/<agent_tech_id>/<agent_acronyme>`
+- input edge detection with retained MQTT publication through `SET_DI/<agent_tech_id>/<agent_acronyme>`
 - output control through local MQTT `SET_DO`
+
+Inputs retain their existing physical polarity; `mode_activelow` is not applied to input readings.
+The kernel event queue is finite; missed transitions are not detected or recovered. The agent does
+not explicitly resynchronize inputs on MQTT reconnection or API agent test.
 
 ## Build
 
@@ -28,6 +32,14 @@ Requires libgpiod 2.x development headers (version 2.0 or newer).
 ```sh
 ./install_deps.sh
 ./build.sh
+```
+
+To run the GPIO input tests without hardware:
+
+```sh
+cmake -S . -B build-tests -DABLS_GPIOD_BUILD_TESTS=ON
+cmake --build build-tests
+ctest --test-dir build-tests --output-on-failure
 ```
 
 ## Packaging RPM

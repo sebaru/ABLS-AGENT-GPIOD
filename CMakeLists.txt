@@ -63,6 +63,32 @@ target_link_libraries(abls-agent-gpiod PRIVATE
   ${ABLS_AGENT_LIBS_LIBRARIES}
 )
 
+option(ABLS_GPIOD_BUILD_TESTS "Build GPIO input tests" OFF)
+if(ABLS_GPIOD_BUILD_TESTS)
+  enable_testing()
+  add_executable(test-gpiod-inputs tests/test_inputs.c)
+  target_include_directories(test-gpiod-inputs PRIVATE
+    ${CMAKE_SOURCE_DIR}/include
+    ${GLIB_INCLUDE_DIRS}
+    ${JSON_GLIB_INCLUDE_DIRS}
+    ${LIBGPIOD_INCLUDE_DIRS}
+    ${ABLS_LIBS_INCLUDE_DIRS}
+    ${ABLS_AGENT_LIBS_INCLUDE_DIRS}
+  )
+  target_compile_definitions(test-gpiod-inputs PRIVATE ABLS_AGENT_GPIOD_VERSION="${ABLS_AGENT_GPIOD_VERSION}")
+  target_link_libraries(test-gpiod-inputs PRIVATE
+    ${GLIB_LIBRARIES} ${JSON_GLIB_LIBRARIES} ${LIBGPIOD_LIBRARIES}
+    ${ABLS_LIBS_EXACT} ${ABLS_AGENT_LIBS_LIBRARIES}
+  )
+  foreach(symbol IN ITEMS gpiod_line_request_wait_edge_events gpiod_line_request_read_edge_events
+                          gpiod_edge_event_buffer_get_event
+                          gpiod_edge_event_get_event_type gpiod_line_request_get_value
+                          gpiod_chip_request_lines gpiod_line_request_set_value system Mqtt_Send_DI)
+    target_link_options(test-gpiod-inputs PRIVATE "-Wl,--wrap=${symbol}")
+  endforeach()
+  add_test(NAME gpiod-inputs COMMAND test-gpiod-inputs)
+endif()
+
 install(TARGETS abls-agent-gpiod
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR} COMPONENT runtime
 )
